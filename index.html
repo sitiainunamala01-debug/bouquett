@@ -91,6 +91,16 @@ section{position:relative;z-index:1}
 <p class="text-sm text-[#7A5A4A] mt-2 pop-in">Pilih → Keranjang → Isi Ongkir & Bayar → WA</p>
 <div class="flex justify-center gap-2 mt-3 flex-wrap text-[11px]"><span class="bg-green-100 text-green-700 px-3 py-1 rounded-full font-bold">  Bisa Kirim Luar Jabodetabek</span><span class="bg-red-100 text-red-600 px-3 py-1 rounded-full font-bold"> Khusus Jabodetabek (Bunga Segar)</span></div>
 </div>
+ <div style="margin:10px 0;">
+  <select id="sortProduk" onchange="urutkanProduk()" style="padding:8px 12px;border-radius:10px;border:1px solid #f9a8d4;background:#fff;font-weight:600;width:100%;">
+    <option value="">Urutkan</option>
+    <option value="murah">Harga Termurah</option>
+    <option value="mahal">Harga Termahal</option>
+    <option value="az">A - Z</option>
+    <option value="jabodetabek">Dalam Jabodetabek</option>
+    <option value="luar">Luar Jabodetabek</option>
+  </select>
+ </div>
 <div class="grid grid-cols-2 md:grid-cols-4 gap-4" id="katalog-grid"> 
 <div class="card-anim rounded-2xl overflow-hidden shadow-sm border border-[#FFC8DD]"><div class="relative"><img src="foto1.jpg" onerror="this.onerror=null;this.src='https://placehold.co/600x600/FFE5EC/D96C8C?text=LAmala+Florist'" loading="lazy" decoding="async" class="w-full h-48 object-cover" alt="Gift Snack Box"></div><div class="p-3"><h4 class="text-sm font-semibold leading-snug min-h-[40px] text-[#5C3A3A]">Gift Snack Box</h4><p class="font-bold text-[#D96C8C] text-sm">Rp 70.000</p><p class="text-[10px] font-bold text-green-600 mt-1"> Bisa Kirim Luar</p><button onclick="addToCart('Gift Snack Box',70000,'foto1.jpg')" class="mt-2 w-full bg-[#FF8FAB] text-white py-2 rounded-full text-xs btn-shine">+ Keranjang</button><button onclick="buyNow('Gift Snack Box',70000,'foto1.jpg')" class="mt-2 w-full bg-white text-[#D96C8C] border border-[#FF8FAB] py-2 rounded-full text-xs font-bold">Beli Sekarang</button></div></div>
 <div class="card-anim rounded-2xl overflow-hidden shadow-sm border border-[#FFC8DD]"><div class="relative"><img src="foto2.jpg" onerror="this.onerror=null;this.src='https://placehold.co/600x600/FFE5EC/D96C8C?text=LAmala+Florist'" loading="lazy" decoding="async" class="w-full h-48 object-cover" alt="Bucket Bunga Kawat Bulu"></div><div class="p-3"><h4 class="text-sm font-semibold leading-snug min-h-[40px] text-[#5C3A3A]">Bucket Bunga Kawat Bulu</h4><p class="font-bold text-[#D96C8C] text-sm">Rp 135.000</p><p class="text-[10px] font-bold text-green-600 mt-1"> Bisa Kirim Luar</p><button onclick="addToCart('Bucket Bunga Kawat Bulu',135000,'foto2.jpg')" class="mt-2 w-full bg-[#FF8FAB] text-white py-2 rounded-full text-xs btn-shine">+ Keranjang</button><button onclick="buyNow('Bucket Bunga Kawat Bulu',135000,'foto2.jpg')" class="mt-2 w-full bg-white text-[#D96C8C] border border-[#FF8FAB] py-2 rounded-full text-xs font-bold">Beli Sekarang</button></div></div>
@@ -345,6 +355,32 @@ function hapusUlasan(i){
   list.splice(i,1);
   localStorage.setItem('ulasan', JSON.stringify(list));
   tampilUlasan();
+   }
+ let produkAwal = null;
+function urutkanProduk(){
+  let val = document.getElementById('sortProduk').value;
+  let satuCard = document.querySelector('.card-anim');
+  if(!satuCard) return;
+  let wadah = satuCard.parentElement;
+  if(!produkAwal) produkAwal = Array.from(wadah.querySelectorAll('.card-anim'));
+  let items = Array.from(wadah.querySelectorAll('.card-anim'));
+  function getHarga(el){
+    let btn = el.querySelector('button[onclick*="addToCart"]');
+    if(btn){
+      let m = btn.getAttribute('onclick').match(/,\s*(\d+)\s*,/);
+      if(m) return parseInt(m[1]);
+    }
+    return 0;
+  }
+  function getNama(el){ return (el.querySelector('h4')?.innerText || '').trim(); }
+  function getWilayah(el){ return el.innerText.includes('Khusus Jabodetabek') ? 'jabodetabek' : 'luar'; }
+  if(val === '') items = produkAwal;
+  else if(val === 'murah') items.sort((a,b)=> getHarga(a)-getHarga(b));
+  else if(val === 'mahal') items.sort((a,b)=> getHarga(b)-getHarga(a));
+  else if(val === 'az') items.sort((a,b)=> getNama(a).localeCompare(getNama(b)));
+  else if(val === 'jabodetabek') items = produkAwal.filter(i=> getWilayah(i)==='jabodetabek');
+  else if(val === 'luar') items = produkAwal.filter(i=> getWilayah(i)==='luar');
+  items.forEach(i=> wadah.appendChild(i));
    }
 tampilUlasan();
 function checkout(){
