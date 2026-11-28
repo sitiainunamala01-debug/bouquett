@@ -382,7 +382,7 @@ function urutkanProduk(){
   if(val === '') items = produkAwal;
   else if(val === 'murah') items = produkAwal.filter(i=> getHarga(i) <= 200000).sort((a,b)=> getHarga(a)-getHarga(b));
 else if(val === 'mahal') items = produkAwal.filter(i=> getHarga(i) > 200000).sort((a,b)=> getHarga(b)-getHarga(a));
-  else if(val === 'az') items.sort((a,b)=> getNama(a).localeCompare(getNama(b)));
+  else if(val === 'az') items = [...produkAwal].sort((a,b)=> getNama(a).localeCompare(getNama(b)));
   else if(val === 'jabodetabek') items = produkAwal.filter(i=> getWilayah(i)==='jabodetabek');
   else if(val === 'luar') items = produkAwal.filter(i=> getWilayah(i)==='luar');
  wadah.innerHTML = '';
