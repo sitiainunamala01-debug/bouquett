@@ -330,16 +330,22 @@ window.open("https://wa.me/6283875905994?text="+encodeURIComponent(msg),"_blank"
   tampilUlasan();
 }
 function tampilUlasan(){
-  let list = JSON.parse(localStorage.getItem('ulasan') || '[]');
-  if(list.length==0){
-    list = [
-      {nama:'Sinta, Tangerang', bintang:'⭐⭐⭐⭐⭐', isi:'Bucketnya lucu banget! Pacar aku suka, pengiriman cepet!'},
-      {nama:'Putri, Jakarta', bintang:'⭐⭐⭐⭐⭐', isi:'Snacknya lengkap, packaging rapi, recommended!'},
-      {nama:'Ayu, Bekasi', bintang:'⭐⭐⭐⭐', isi:'Udah 2x order, selalu puas. Adminnya ramah banget!'}
-    ];
-  }
-  document.getElementById('list-ulasan').innerHTML = list.map(u=>`<div class="bg-pink-50 p-3 rounded-xl text-sm"><b>${u.nama}</b> <span>${u.bintang}</span><p class="text-gray-700 mt-1">${u.isi}</p></div>`).join('');
+  let contoh = [
+    {nama:'Sinta, Tangerang', bintang:'⭐⭐⭐⭐⭐', isi:'Bucketnya lucu banget! Pacar aku suka, pengiriman cepet!'},
+    {nama:'Putri, Jakarta', bintang:'⭐⭐⭐⭐⭐', isi:'Snacknya lengkap, packaging rapi, recommended!'},
+    {nama:'Ayu, Bekasi', bintang:'⭐⭐⭐⭐', isi:'Udah 2x order, selalu puas. Adminnya ramah banget!'}
+  ];
+  let listUser = JSON.parse(localStorage.getItem('ulasan') || '[]');
+  let gabung = listUser.map((u,i)=> ({...u, isUser:true, idx:i})).concat(contoh.map(u=> ({...u, isUser:false})));
+  document.getElementById('list-ulasan').innerHTML = gabung.map(u=>`<div class="bg-pink-50 p-3 rounded-xl text-sm"><b>${u.nama}</b> <span>${u.bintang}</span> ${u.isUser ? `<button onclick="hapusUlasan(${u.idx})" class="text-red-500 text-[11px] float-right">Hapus ❌</button>` : ''}<p class="text-gray-700 mt-1">${u.isi}</p></div>`).join('');
 }
+function hapusUlasan(i){
+  if(!confirm('Hapus ulasan ini?')) return;
+  let list = JSON.parse(localStorage.getItem('ulasan') || '[]');
+  list.splice(i,1);
+  localStorage.setItem('ulasan', JSON.stringify(list));
+  tampilUlasan();
+   }
 tampilUlasan();
 function checkout(){
 if(cart.length===0){alert("Keranjang kosong!");return;}
